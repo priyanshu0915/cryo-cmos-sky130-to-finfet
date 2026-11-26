@@ -1,0 +1,52 @@
+* Phase 6 Bonus: 16 nm FinFET Inverter via OSDI BSIM-CMG (300 K Baseline & 4.2 K Exploratory)
+* Geometry matched to Han et al.: L=16n, TFIN=10n, HFIN=24n, NFIN=2 (NMOS) / NFIN=3 (PMOS)
+* Vdd = 0.8 V, CL = 1 fF, tr = tf = 5 ps
+
+.model nfin bsimcmg_va type=1 tfin=10n hfin=24n phig=4.50 u0=0.030 vsat=1.2e5
+.model pfin bsimcmg_va type=0 tfin=10n hfin=24n phig=4.70 u0=0.020 vsat=1.0e5
+
+Vdd vdd 0 0.8
+Vin in  0 dc 0 pulse(0 0.8 100p 5p 5p 400p 1n)
+
+Nn out in 0   0   nfin L=16n NFIN=2
+Np out in vdd vdd pfin L=16n NFIN=3
+CL out 0 1f
+
+.options gmin=1e-16 abstol=1e-16
+
+.control
+  pre_osdi /foss/tools/ngspice/lib/ngspice/bsimcmg.osdi
+  set wr_vecnames
+  set wr_singlescale
+
+  * 1) 300 K Baseline (temp = 26.85 C)
+  option temp = 26.85
+  dc Vin 0 0.8 0.002
+  let idd = -i(Vdd)
+  wrdata ../results/finfet_vtc_300k.txt v(out) idd
+
+  tran 0.2p 900p
+  let idd = -i(Vdd)
+  wrdata ../results/finfet_tran_300k.txt v(in) v(out) idd
+  destroy all
+
+  * 2) Exploratory 4.2 K Corner (T_eff = 40.2 K = -232.95 C)
+  *    +120 mV VT shift via PHIG + Han et al. 4x (NMOS) / 1.8x (PMOS) U0 boost
+  option temp = -232.95
+  altermod nfin phig = 4.46
+  altermod nfin u0   = 0.120
+  altermod pfin phig = 4.77
+  altermod pfin u0   = 0.036
+
+  dc Vin 0 0.8 0.002
+  let idd = -i(Vdd)
+  wrdata ../results/finfet_vtc_4k.txt v(out) idd
+
+  tran 0.2p 900p
+  let idd = -i(Vdd)
+  wrdata ../results/finfet_tran_4k.txt v(in) v(out) idd
+  destroy all
+
+  quit
+.endc
+.end

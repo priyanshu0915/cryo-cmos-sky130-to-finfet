@@ -1,0 +1,162 @@
+* Exp 5.2: SKY130 5T-OTA Fixed RT Gate-Bias Stress (Vb = 0.6954 V) vs. Constant-Iref
+* Run from phase5_analog/netlists with SPICE_USERINIT_DIR pointing to phase5_analog/netlists
+
+.lib "/foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.options gmin=1e-16 abstol=1e-16 sparse
+
+* --- Supplies & Fixed RT Gate Bias ---
+Vdd      vdd   0 1.8
+Vcm      vcm   0 1.15
+Vbias_fix vbias 0 0.6954
+
+* --- Pure Differential AC Input + DC Unity-Gain Servo ---
+Vid  in_diff 0 dc 0 ac 1
+Ep   vinp    vcm in_diff 0  0.5
+En   vinn_ac vcm in_diff 0 -0.5
+Lfb  vout    vinn 1G
+Cfb  vinn    vinn_ac 1k
+
+* --- 5T-OTA Core (M6 & Iref removed) ---
+Xm1 vd1  vinp vtail 0 sky130_fd_pr__nfet_01v8 L=0.5 W=10 nf=4
++ ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)'
++ nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+
+Xm2 vout vinn vtail 0 sky130_fd_pr__nfet_01v8 L=0.5 W=10 nf=4
++ ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)'
++ nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+
+Xm3 vd1  vd1 vdd vdd sky130_fd_pr__pfet_01v8 L=0.5 W=16 nf=4
++ ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)'
++ nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+
+Xm4 vout vd1 vdd vdd sky130_fd_pr__pfet_01v8 L=0.5 W=16 nf=4
++ ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)'
++ nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+
+Xm5 vtail vbias 0 0 sky130_fd_pr__nfet_01v8 L=0.5 W=20 nf=8
++ ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)'
++ nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+
+CL vout 0 500f
+
+.control
+  set wr_vecnames
+  set wr_singlescale
+  set units = degrees
+
+  * 1) 300 K
+  option temp = 26.85
+  op
+  echo "=== [300 K] OP NODES & CORE CURRENT ==="
+  let icore_300 = -i(Vdd)
+  print v(vout) v(vtail) icore_300
+  echo "=== [300 K] DEVICE OP (M1..M5) ==="
+  print @m.xm1.msky130_fd_pr__nfet_01v8[id] @m.xm1.msky130_fd_pr__nfet_01v8[vgs] @m.xm1.msky130_fd_pr__nfet_01v8[vth] @m.xm1.msky130_fd_pr__nfet_01v8[gm] @m.xm1.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm2.msky130_fd_pr__nfet_01v8[id] @m.xm2.msky130_fd_pr__nfet_01v8[vgs] @m.xm2.msky130_fd_pr__nfet_01v8[vth] @m.xm2.msky130_fd_pr__nfet_01v8[gm] @m.xm2.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm3.msky130_fd_pr__pfet_01v8[id] @m.xm3.msky130_fd_pr__pfet_01v8[vgs] @m.xm3.msky130_fd_pr__pfet_01v8[vth] @m.xm3.msky130_fd_pr__pfet_01v8[gm] @m.xm3.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm4.msky130_fd_pr__pfet_01v8[id] @m.xm4.msky130_fd_pr__pfet_01v8[vgs] @m.xm4.msky130_fd_pr__pfet_01v8[vth] @m.xm4.msky130_fd_pr__pfet_01v8[gm] @m.xm4.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm5.msky130_fd_pr__nfet_01v8[id] @m.xm5.msky130_fd_pr__nfet_01v8[vgs] @m.xm5.msky130_fd_pr__nfet_01v8[vth] @m.xm5.msky130_fd_pr__nfet_01v8[gm] @m.xm5.msky130_fd_pr__nfet_01v8[gds]
+
+  ac dec 50 1 10g
+  let av_mag = mag(v(vout))
+  let av_db  = db(v(vout))
+  let av_ph  = cph(v(vout))
+  wrdata ../results/ota_biasfix_ac_300k.txt av_mag av_db av_ph
+  destroy all
+
+  * Disable all 13 binned RT temp-extrapolation terms on EVERY instance model
+  foreach inst xm1 xm2 xm5
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[ute]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[lute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[wute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[pute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[kt1]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[lkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[wkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[pkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[kt1l] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[kt2]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[lkt2] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[wkt2] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[pkt2] = 0
+  end
+  foreach inst xm3 xm4
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[ute]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[lute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[wute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[pute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[kt1]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[lkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[wkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[pkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[kt1l] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[kt2]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[lkt2] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[wkt2] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[pkt2] = 0
+  end
+
+  * 2) 77 K
+  option temp = -186.35
+  foreach inst xm1 xm2 xm5
+    alter @m.{$inst}.msky130_fd_pr__nfet_01v8[delvto] =  0.0587
+    alter @m.{$inst}.msky130_fd_pr__nfet_01v8[mulu0]  =  1.65
+  end
+  foreach inst xm3 xm4
+    alter @m.{$inst}.msky130_fd_pr__pfet_01v8[delvto] = -0.1126
+    alter @m.{$inst}.msky130_fd_pr__pfet_01v8[mulu0]  =  1.50
+  end
+  op
+  echo "=== [77 K] OP NODES & CORE CURRENT ==="
+  let icore_77 = -i(Vdd)
+  print v(vout) v(vtail) icore_77
+  echo "=== [77 K] DEVICE OP (M1..M5) ==="
+  print @m.xm1.msky130_fd_pr__nfet_01v8[id] @m.xm1.msky130_fd_pr__nfet_01v8[vgs] @m.xm1.msky130_fd_pr__nfet_01v8[vth] @m.xm1.msky130_fd_pr__nfet_01v8[gm] @m.xm1.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm2.msky130_fd_pr__nfet_01v8[id] @m.xm2.msky130_fd_pr__nfet_01v8[vgs] @m.xm2.msky130_fd_pr__nfet_01v8[vth] @m.xm2.msky130_fd_pr__nfet_01v8[gm] @m.xm2.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm3.msky130_fd_pr__pfet_01v8[id] @m.xm3.msky130_fd_pr__pfet_01v8[vgs] @m.xm3.msky130_fd_pr__pfet_01v8[vth] @m.xm3.msky130_fd_pr__pfet_01v8[gm] @m.xm3.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm4.msky130_fd_pr__pfet_01v8[id] @m.xm4.msky130_fd_pr__pfet_01v8[vgs] @m.xm4.msky130_fd_pr__pfet_01v8[vth] @m.xm4.msky130_fd_pr__pfet_01v8[gm] @m.xm4.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm5.msky130_fd_pr__nfet_01v8[id] @m.xm5.msky130_fd_pr__nfet_01v8[vgs] @m.xm5.msky130_fd_pr__nfet_01v8[vth] @m.xm5.msky130_fd_pr__nfet_01v8[gm] @m.xm5.msky130_fd_pr__nfet_01v8[gds]
+
+  ac dec 50 1 10g
+  let av_mag = mag(v(vout))
+  let av_db  = db(v(vout))
+  let av_ph  = cph(v(vout))
+  wrdata ../results/ota_biasfix_ac_77k.txt av_mag av_db av_ph
+  destroy all
+
+  * 3) 4.2 K
+  option temp = -232.95
+  foreach inst xm1 xm2 xm5
+    alter @m.{$inst}.msky130_fd_pr__nfet_01v8[delvto] =  0.0968
+    alter @m.{$inst}.msky130_fd_pr__nfet_01v8[mulu0]  =  2.05
+  end
+  foreach inst xm3 xm4
+    alter @m.{$inst}.msky130_fd_pr__pfet_01v8[delvto] = -0.1638
+    alter @m.{$inst}.msky130_fd_pr__pfet_01v8[mulu0]  =  1.80
+  end
+  op
+  echo "=== [4.2 K] OP NODES & CORE CURRENT ==="
+  let icore_4k = -i(Vdd)
+  print v(vout) v(vtail) icore_4k
+  echo "=== [4.2 K] DEVICE OP (M1..M5) ==="
+  print @m.xm1.msky130_fd_pr__nfet_01v8[id] @m.xm1.msky130_fd_pr__nfet_01v8[vgs] @m.xm1.msky130_fd_pr__nfet_01v8[vth] @m.xm1.msky130_fd_pr__nfet_01v8[gm] @m.xm1.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm2.msky130_fd_pr__nfet_01v8[id] @m.xm2.msky130_fd_pr__nfet_01v8[vgs] @m.xm2.msky130_fd_pr__nfet_01v8[vth] @m.xm2.msky130_fd_pr__nfet_01v8[gm] @m.xm2.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm3.msky130_fd_pr__pfet_01v8[id] @m.xm3.msky130_fd_pr__pfet_01v8[vgs] @m.xm3.msky130_fd_pr__pfet_01v8[vth] @m.xm3.msky130_fd_pr__pfet_01v8[gm] @m.xm3.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm4.msky130_fd_pr__pfet_01v8[id] @m.xm4.msky130_fd_pr__pfet_01v8[vgs] @m.xm4.msky130_fd_pr__pfet_01v8[vth] @m.xm4.msky130_fd_pr__pfet_01v8[gm] @m.xm4.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm5.msky130_fd_pr__nfet_01v8[id] @m.xm5.msky130_fd_pr__nfet_01v8[vgs] @m.xm5.msky130_fd_pr__nfet_01v8[vth] @m.xm5.msky130_fd_pr__nfet_01v8[gm] @m.xm5.msky130_fd_pr__nfet_01v8[gds]
+
+  ac dec 50 1 10g
+  let av_mag = mag(v(vout))
+  let av_db  = db(v(vout))
+  let av_ph  = cph(v(vout))
+  wrdata ../results/ota_biasfix_ac_4k.txt av_mag av_db av_ph
+  destroy all
+
+  quit
+.endc
+.end

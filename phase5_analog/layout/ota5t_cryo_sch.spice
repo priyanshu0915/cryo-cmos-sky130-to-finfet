@@ -1,0 +1,8 @@
+.subckt ota5t_cryo VINP VINN VOUT VBIAS VDD GND
+XM1 VD1  VINP  VTAIL GND sky130_fd_pr__nfet_01v8 L=0.5 W=10 nf=4 m=1
+XM2 VOUT VINN  VTAIL GND sky130_fd_pr__nfet_01v8 L=0.5 W=10 nf=4 m=1
+XM3 VD1  VD1   VDD   VDD sky130_fd_pr__pfet_01v8 L=0.5 W=16 nf=4 m=1
+XM4 VOUT VD1   VDD   VDD sky130_fd_pr__pfet_01v8 L=0.5 W=16 nf=4 m=1
+XM5 VTAIL VBIAS GND  GND sky130_fd_pr__nfet_01v8 L=0.5 W=20 nf=8 m=1
+XM6 VBIAS VBIAS GND  GND sky130_fd_pr__nfet_01v8 L=0.5 W=20 nf=8 m=1
+.ends ota5t_cryo

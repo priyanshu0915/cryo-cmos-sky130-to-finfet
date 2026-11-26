@@ -1,0 +1,64 @@
+* Phase 4: Post-Layout SKY130 Inverter Transient (300 K, 77 K, 4.2 K)
+* Stimulus matched identically to Phase 3 pre-layout inverter
+.lib "/foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.include "inv_cryo_pex.spice"
+.options gmin=1e-16 abstol=1e-16 method=gear
+
+Vdd   VDD 0 1.8
+Vin   IN_SRC 0 dc 0 pulse(0 1.8 0.5n 20p 20p 1.5n 4n)
+Rsrc  IN_SRC IN 1
+XINV  IN OUT VDD 0 inv_cryo
+Cload OUT 0 10f
+
+.control
+  * ===== 1) 300 K Baseline (Stock SKY130) =====
+  option temp = 26.85
+  tran 0.5p 4n
+  meas tran tphl_300 trig v(IN) val=0.9 rise=1 targ v(OUT) val=0.9 fall=1
+  meas tran tplh_300 trig v(IN) val=0.9 fall=1 targ v(OUT) val=0.9 rise=1
+  let tpd_300 = 0.5 * (tphl_300 + tplh_300)
+  set v300 = $&tpd_300
+  echo "=== POST-LAYOUT 300 K ==="
+  print tphl_300 tplh_300 tpd_300
+
+  * Disable BSIM4 RT temp extrapolation on NMOS & PMOS bins
+  altermod @m.xinv.x0.msky130_fd_pr__nfet_01v8[ute]  = 0
+  altermod @m.xinv.x0.msky130_fd_pr__nfet_01v8[kt1]  = 0
+  altermod @m.xinv.x0.msky130_fd_pr__nfet_01v8[kt1l] = 0
+  altermod @m.xinv.x1.msky130_fd_pr__pfet_01v8[ute]  = 0
+  altermod @m.xinv.x1.msky130_fd_pr__pfet_01v8[kt1]  = 0
+  altermod @m.xinv.x1.msky130_fd_pr__pfet_01v8[kt1l] = 0
+
+  * ===== 2) 77 K Cryo Model (T_eff = 86.8 K) =====
+  option temp = -186.35
+  alter @m.xinv.x0.msky130_fd_pr__nfet_01v8[delvto] = -0.24
+  alter @m.xinv.x0.msky130_fd_pr__nfet_01v8[mulu0]  =  1.65
+  alter @m.xinv.x1.msky130_fd_pr__pfet_01v8[delvto] =  0.21
+  alter @m.xinv.x1.msky130_fd_pr__pfet_01v8[mulu0]  =  1.50
+  alter @m.xinv.x2.msky130_fd_pr__pfet_01v8[delvto] =  0.21
+  alter @m.xinv.x2.msky130_fd_pr__pfet_01v8[mulu0]  =  1.50
+  tran 0.5p 4n
+  meas tran tphl_77 trig v(IN) val=0.9 rise=1 targ v(OUT) val=0.9 fall=1
+  meas tran tplh_77 trig v(IN) val=0.9 fall=1 targ v(OUT) val=0.9 rise=1
+  let tpd_77 = 0.5 * (tphl_77 + tplh_77)
+  echo "=== POST-LAYOUT 77 K ==="
+  print tphl_77 tplh_77 tpd_77
+
+  * ===== 3) 4.2 K Cryo Model (T_eff = 40.2 K) =====
+  option temp = -232.95
+  alter @m.xinv.x0.msky130_fd_pr__nfet_01v8[delvto] = -0.26
+  alter @m.xinv.x0.msky130_fd_pr__nfet_01v8[mulu0]  =  2.05
+  alter @m.xinv.x1.msky130_fd_pr__pfet_01v8[delvto] =  0.23
+  alter @m.xinv.x1.msky130_fd_pr__pfet_01v8[mulu0]  =  1.80
+  alter @m.xinv.x2.msky130_fd_pr__pfet_01v8[delvto] =  0.23
+  alter @m.xinv.x2.msky130_fd_pr__pfet_01v8[mulu0]  =  1.80
+  tran 0.5p 4n
+  meas tran tphl_4k trig v(IN) val=0.9 rise=1 targ v(OUT) val=0.9 fall=1
+  meas tran tplh_4k trig v(IN) val=0.9 fall=1 targ v(OUT) val=0.9 rise=1
+  let tpd_4k = 0.5 * (tphl_4k + tplh_4k)
+  let speedup_pct = 100 * (tpd_4k - $v300) / $v300
+  echo "=== POST-LAYOUT 4.2 K ==="
+  print tphl_4k tplh_4k tpd_4k speedup_pct
+  quit
+.endc
+.end

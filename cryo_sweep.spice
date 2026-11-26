@@ -1,0 +1,121 @@
+* Phase 2 (Final Calibrated): SKY130 Cryo Sweep (300 K, 77 K, 4.2 K)
+* Combines T_eff (T0 = 40 K) + disabled BSIM4 UTE/KT1 + calibrated delvto & mulu0
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.options gmin=1e-16 abstol=1e-16
+
+XMn dn gn 0 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15 nf=1
+Vdn dn 0 dc 1.8
+Vgn gn 0 dc 0
+
+XMp dp gp 0 0 sky130_fd_pr__pfet_01v8 W=1 L=0.15 nf=1
+Vdp dp 0 dc -1.8
+Vgp gp 0 dc 0
+
+.control
+  set wr_singlescale
+  set wr_vecnames
+
+  * =========================================================
+  * 1) 300 K Baseline (Stock SKY130, T_eff = 300.0 K = 26.85 C)
+  * =========================================================
+  option temp = 26.85
+  alter Vdn = 0.05
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata nmos_300k_lin.txt idn
+
+  alter Vdn = 1.8
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata nmos_300k_sat.txt idn
+
+  alter Vdp = -0.05
+  dc Vgp 0 -1.8 -0.005
+  let idp = i(Vdp)
+  wrdata pmos_300k_lin.txt idp
+
+  alter Vdp = -1.8
+  dc Vgp 0 -1.8 -0.005
+  let idp = i(Vdp)
+  wrdata pmos_300k_sat.txt idp
+
+  * =========================================================
+  * Disable unphysical BSIM4 RT temp-extrapolation (UTE, KT1)
+  * =========================================================
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[ute]  = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[kt1]  = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[kt1l] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[ute]  = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[kt1]  = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[kt1l] = 0
+
+  * =========================================================
+  * 2) 77 K Calibrated (T_eff = sqrt(77^2 + 40^2) = 86.8 K = -186.35 C)
+  * =========================================================
+  option temp = -186.35
+  alter @m.xmn.msky130_fd_pr__nfet_01v8[delvto] = -0.24
+  alter @m.xmn.msky130_fd_pr__nfet_01v8[mulu0]  =  1.65
+  alter @m.xmp.msky130_fd_pr__pfet_01v8[delvto] =  0.21
+  alter @m.xmp.msky130_fd_pr__pfet_01v8[mulu0]  =  1.50
+
+  alter Vdn = 0.05
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata nmos_77k_lin.txt idn
+
+  alter Vdn = 1.8
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata nmos_77k_sat.txt idn
+
+  alter Vdp = -0.05
+  dc Vgp 0 -1.8 -0.005
+  let idp = i(Vdp)
+  wrdata pmos_77k_lin.txt idp
+
+  alter Vdp = -1.8
+  dc Vgp 0 -1.8 -0.005
+  let idp = i(Vdp)
+  wrdata pmos_77k_sat.txt idp
+
+  * =========================================================
+  * 3) 4.2 K Calibrated (T_eff = sqrt(4.2^2 + 40^2) = 40.2 K = -232.95 C)
+  * =========================================================
+  option temp = -232.95
+  alter @m.xmn.msky130_fd_pr__nfet_01v8[delvto] = -0.26
+  alter @m.xmn.msky130_fd_pr__nfet_01v8[mulu0]  =  2.05
+  alter @m.xmp.msky130_fd_pr__pfet_01v8[delvto] =  0.23
+  alter @m.xmp.msky130_fd_pr__pfet_01v8[mulu0]  =  1.80
+
+  alter Vdn = 0.05
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata nmos_4k_lin.txt idn
+
+  alter Vdn = 1.8
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata nmos_4k_sat.txt idn
+
+  alter Vdp = -0.05
+  dc Vgp 0 -1.8 -0.005
+  let idp = i(Vdp)
+  wrdata pmos_4k_lin.txt idp
+
+  alter Vdp = -1.8
+  dc Vgp 0 -1.8 -0.005
+  let idp = i(Vdp)
+  wrdata pmos_4k_sat.txt idp
+
+  * =========================================================
+  * 4) Diagnostic: Literal 4.2 K WITHOUT T_eff (shows SS collapse)
+  * =========================================================
+  option temp = -268.95
+  alter Vdn = 0.05
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata nmos_4k_noTeff_lin.txt idn
+
+  quit
+.endc
+.end

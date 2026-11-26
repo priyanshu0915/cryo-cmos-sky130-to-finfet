@@ -1,0 +1,190 @@
+* Phase 3: Cryogenic CMOS Inverter & 5-Stage Ring Oscillator (300 K, 77 K, 4.2 K)
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.options gmin=1e-16 abstol=1e-16
+
+* =========================================================
+* Circuit 1: Standalone CMOS Inverter (Wn=1u, Wp=2u via nf=2, CL=10fF)
+* =========================================================
+Vdd_inv vdd_i 0 dc 1.8
+Vin     vin   0 dc 0 pulse(0 1.8 0.5n 20p 20p 1.5n 4n)
+
+XMn_inv vout vin 0     0     sky130_fd_pr__nfet_01v8 W=1 L=0.15 nf=1
+XMp_inv vout vin vdd_i vdd_i sky130_fd_pr__pfet_01v8 W=2 L=0.15 nf=2
+Cload   vout 0   10f
+
+* =========================================================
+* Circuit 2: 5-Stage Ring Oscillator (CL=10fF per stage)
+* =========================================================
+Vdd_ro vdd_r 0 dc 0
+
+XMn1 r2 r1 0     0     sky130_fd_pr__nfet_01v8 W=1 L=0.15 nf=1
+XMp1 r2 r1 vdd_r vdd_r sky130_fd_pr__pfet_01v8 W=2 L=0.15 nf=2
+C1   r2 0  10f
+
+XMn2 r3 r2 0     0     sky130_fd_pr__nfet_01v8 W=1 L=0.15 nf=1
+XMp2 r3 r2 vdd_r vdd_r sky130_fd_pr__pfet_01v8 W=2 L=0.15 nf=2
+C2   r3 0  10f
+
+XMn3 r4 r3 0     0     sky130_fd_pr__nfet_01v8 W=1 L=0.15 nf=1
+XMp3 r4 r3 vdd_r vdd_r sky130_fd_pr__pfet_01v8 W=2 L=0.15 nf=2
+C3   r4 0  10f
+
+XMn4 r5 r4 0     0     sky130_fd_pr__nfet_01v8 W=1 L=0.15 nf=1
+XMp4 r5 r4 vdd_r vdd_r sky130_fd_pr__pfet_01v8 W=2 L=0.15 nf=2
+C4   r5 0  10f
+
+XMn5 r1 r5 0     0     sky130_fd_pr__nfet_01v8 W=1 L=0.15 nf=1
+XMp5 r1 r5 vdd_r vdd_r sky130_fd_pr__pfet_01v8 W=2 L=0.15 nf=2
+C5   r1 0  10f
+
+.ic v(r1)=0
+
+.control
+  set wr_singlescale
+  set wr_vecnames
+
+  * -------------------------------------------------------
+  * 1) 300 K Baseline (T_eff = 300.0 K = 26.85 C)
+  * -------------------------------------------------------
+  option temp = 26.85
+  alter Vdd_ro  = 0
+  alter Vdd_inv = 1.8
+  dc Vin 0 1.8 0.005
+  let idd = -i(Vdd_inv)
+  wrdata inv_vtc_300k.txt v(vout) idd
+
+  tran 2p 3.5n
+  let idd = -i(Vdd_inv)
+  wrdata inv_tran_300k.txt v(vin) v(vout) idd
+
+  alter Vdd_inv = 0
+  alter Vdd_ro  = 1.8
+  tran 2p 8n uic
+  let iro = -i(Vdd_ro)
+  wrdata ro_300k_1v8.txt v(r1) iro
+
+  alter Vdd_ro  = 1.5
+  tran 2p 10n uic
+  let iro = -i(Vdd_ro)
+  wrdata ro_300k_1v5.txt v(r1) iro
+
+  alter Vdd_ro  = 1.2
+  tran 5p 20n uic
+  let iro = -i(Vdd_ro)
+  wrdata ro_300k_1v2.txt v(r1) iro
+
+  * -------------------------------------------------------
+  * Disable unphysical BSIM4 RT temp-extrapolation for NMOS & PMOS bins
+  * -------------------------------------------------------
+  altermod @m.xmn_inv.msky130_fd_pr__nfet_01v8[ute]  = 0
+  altermod @m.xmn_inv.msky130_fd_pr__nfet_01v8[kt1]  = 0
+  altermod @m.xmn_inv.msky130_fd_pr__nfet_01v8[kt1l] = 0
+  altermod @m.xmp_inv.msky130_fd_pr__pfet_01v8[ute]  = 0
+  altermod @m.xmp_inv.msky130_fd_pr__pfet_01v8[kt1]  = 0
+  altermod @m.xmp_inv.msky130_fd_pr__pfet_01v8[kt1l] = 0
+
+  * -------------------------------------------------------
+  * 2) 77 K Calibrated (T_eff = 86.8 K = -186.35 C)
+  * -------------------------------------------------------
+  option temp = -186.35
+  alter @m.xmn_inv.msky130_fd_pr__nfet_01v8[delvto] = -0.24
+  alter @m.xmn_inv.msky130_fd_pr__nfet_01v8[mulu0]  =  1.65
+  alter @m.xmn1.msky130_fd_pr__nfet_01v8[delvto]    = -0.24
+  alter @m.xmn1.msky130_fd_pr__nfet_01v8[mulu0]     =  1.65
+  alter @m.xmn2.msky130_fd_pr__nfet_01v8[delvto]    = -0.24
+  alter @m.xmn2.msky130_fd_pr__nfet_01v8[mulu0]     =  1.65
+  alter @m.xmn3.msky130_fd_pr__nfet_01v8[delvto]    = -0.24
+  alter @m.xmn3.msky130_fd_pr__nfet_01v8[mulu0]     =  1.65
+  alter @m.xmn4.msky130_fd_pr__nfet_01v8[delvto]    = -0.24
+  alter @m.xmn4.msky130_fd_pr__nfet_01v8[mulu0]     =  1.65
+  alter @m.xmn5.msky130_fd_pr__nfet_01v8[delvto]    = -0.24
+  alter @m.xmn5.msky130_fd_pr__nfet_01v8[mulu0]     =  1.65
+
+  alter @m.xmp_inv.msky130_fd_pr__pfet_01v8[delvto] =  0.21
+  alter @m.xmp_inv.msky130_fd_pr__pfet_01v8[mulu0]  =  1.50
+  alter @m.xmp1.msky130_fd_pr__pfet_01v8[delvto]    =  0.21
+  alter @m.xmp1.msky130_fd_pr__pfet_01v8[mulu0]     =  1.50
+  alter @m.xmp2.msky130_fd_pr__pfet_01v8[delvto]    =  0.21
+  alter @m.xmp2.msky130_fd_pr__pfet_01v8[mulu0]     =  1.50
+  alter @m.xmp3.msky130_fd_pr__pfet_01v8[delvto]    =  0.21
+  alter @m.xmp3.msky130_fd_pr__pfet_01v8[mulu0]     =  1.50
+  alter @m.xmp4.msky130_fd_pr__pfet_01v8[delvto]    =  0.21
+  alter @m.xmp4.msky130_fd_pr__pfet_01v8[mulu0]     =  1.50
+  alter @m.xmp5.msky130_fd_pr__pfet_01v8[delvto]    =  0.21
+  alter @m.xmp5.msky130_fd_pr__pfet_01v8[mulu0]     =  1.50
+
+  alter Vdd_ro  = 0
+  alter Vdd_inv = 1.8
+  dc Vin 0 1.8 0.005
+  let idd = -i(Vdd_inv)
+  wrdata inv_vtc_77k.txt v(vout) idd
+
+  tran 2p 3.5n
+  let idd = -i(Vdd_inv)
+  wrdata inv_tran_77k.txt v(vin) v(vout) idd
+
+  alter Vdd_inv = 0
+  alter Vdd_ro  = 1.8
+  tran 2p 8n uic
+  let iro = -i(Vdd_ro)
+  wrdata ro_77k_1v8.txt v(r1) iro
+
+  * -------------------------------------------------------
+  * 3) 4.2 K Calibrated (T_eff = 40.2 K = -232.95 C)
+  * -------------------------------------------------------
+  option temp = -232.95
+  alter @m.xmn_inv.msky130_fd_pr__nfet_01v8[delvto] = -0.26
+  alter @m.xmn_inv.msky130_fd_pr__nfet_01v8[mulu0]  =  2.05
+  alter @m.xmn1.msky130_fd_pr__nfet_01v8[delvto]    = -0.26
+  alter @m.xmn1.msky130_fd_pr__nfet_01v8[mulu0]     =  2.05
+  alter @m.xmn2.msky130_fd_pr__nfet_01v8[delvto]    = -0.26
+  alter @m.xmn2.msky130_fd_pr__nfet_01v8[mulu0]     =  2.05
+  alter @m.xmn3.msky130_fd_pr__nfet_01v8[delvto]    = -0.26
+  alter @m.xmn3.msky130_fd_pr__nfet_01v8[mulu0]     =  2.05
+  alter @m.xmn4.msky130_fd_pr__nfet_01v8[delvto]    = -0.26
+  alter @m.xmn4.msky130_fd_pr__nfet_01v8[mulu0]     =  2.05
+  alter @m.xmn5.msky130_fd_pr__nfet_01v8[delvto]    = -0.26
+  alter @m.xmn5.msky130_fd_pr__nfet_01v8[mulu0]     =  2.05
+
+  alter @m.xmp_inv.msky130_fd_pr__pfet_01v8[delvto] =  0.23
+  alter @m.xmp_inv.msky130_fd_pr__pfet_01v8[mulu0]  =  1.80
+  alter @m.xmp1.msky130_fd_pr__pfet_01v8[delvto]    =  0.23
+  alter @m.xmp1.msky130_fd_pr__pfet_01v8[mulu0]     =  1.80
+  alter @m.xmp2.msky130_fd_pr__pfet_01v8[delvto]    =  0.23
+  alter @m.xmp2.msky130_fd_pr__pfet_01v8[mulu0]     =  1.80
+  alter @m.xmp3.msky130_fd_pr__pfet_01v8[delvto]    =  0.23
+  alter @m.xmp3.msky130_fd_pr__pfet_01v8[mulu0]     =  1.80
+  alter @m.xmp4.msky130_fd_pr__pfet_01v8[delvto]    =  0.23
+  alter @m.xmp4.msky130_fd_pr__pfet_01v8[mulu0]     =  1.80
+  alter @m.xmp5.msky130_fd_pr__pfet_01v8[delvto]    =  0.23
+  alter @m.xmp5.msky130_fd_pr__pfet_01v8[mulu0]     =  1.80
+
+  alter Vdd_ro  = 0
+  alter Vdd_inv = 1.8
+  dc Vin 0 1.8 0.005
+  let idd = -i(Vdd_inv)
+  wrdata inv_vtc_4k.txt v(vout) idd
+
+  tran 2p 3.5n
+  let idd = -i(Vdd_inv)
+  wrdata inv_tran_4k.txt v(vin) v(vout) idd
+
+  alter Vdd_inv = 0
+  alter Vdd_ro  = 1.8
+  tran 2p 8n uic
+  let iro = -i(Vdd_ro)
+  wrdata ro_4k_1v8.txt v(r1) iro
+
+  alter Vdd_ro  = 1.5
+  tran 2p 10n uic
+  let iro = -i(Vdd_ro)
+  wrdata ro_4k_1v5.txt v(r1) iro
+
+  alter Vdd_ro  = 1.2
+  tran 5p 20n uic
+  let iro = -i(Vdd_ro)
+  wrdata ro_4k_1v2.txt v(r1) iro
+
+  quit
+.endc
+.end

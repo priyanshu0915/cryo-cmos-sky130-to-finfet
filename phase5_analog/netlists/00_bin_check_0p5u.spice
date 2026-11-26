@@ -1,0 +1,133 @@
+* Exp 5.0 (Step 1B): SKY130 L=0.5u BSIM4 Bin & Option-1 Cryo Override Verification
+* Target OTA devices: NMOS W=10, L=0.5, nf=4 (Wf=2.5u -> model.32)
+*                     PMOS W=16, L=0.5, nf=4 (Wf=4.0u -> model.23)
+
+.lib "/foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice" tt
+.options gmin=1e-16 abstol=1e-16
+
+* --- NMOS DUT (10u / 0.5u, 4 fingers -> sky130_fd_pr__nfet_01v8__model.32) ---
+Vdn dn 0 0.9
+Vgn gn 0 0.9
+Xmn dn gn 0 0 sky130_fd_pr__nfet_01v8 L=0.5 W=10 nf=4
++ ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)'
++ nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+
+* --- PMOS DUT (16u / 0.5u, 4 fingers; source & bulk at Vdd=1.8V -> model.23) ---
+Vdd vdd 0 1.8
+Vdp dp 0 0.9
+Vgp gp 0 0.9
+Xmp dp gp vdd vdd sky130_fd_pr__pfet_01v8 L=0.5 W=16 nf=4
++ ad='int((nf+1)/2) * W/nf * 0.29' as='int((nf+2)/2) * W/nf * 0.29'
++ pd='2*int((nf+1)/2) * (W/nf + 0.29)' ps='2*int((nf+2)/2) * (W/nf + 0.29)'
++ nrd='0.29 / W' nrs='0.29 / W' sa=0 sb=0 sd=0 mult=1 m=1
+
+.control
+  set wr_vecnames
+  set wr_singlescale
+
+  * =========================================================
+  * 1) 300 K Baseline (T_eff = 300.0 K = 26.85 C)
+  * =========================================================
+  option temp = 26.85
+  op
+  echo "=== ACTIVE BSIM4 BINS (300 K BASELINE) ==="
+  showmod m.xmn.msky130_fd_pr__nfet_01v8 : ute, lute, kt1, lkt1, kt2, lkt2, kt1l, vth0, u0, tnoimod, fnoimod
+  showmod m.xmp.msky130_fd_pr__pfet_01v8 : ute, lute, wute, pute, kt1, lkt1, wkt1, pkt1, kt2, lkt2, wkt2, pkt2, kt1l, vth0, u0, tnoimod, fnoimod
+
+  echo "=== 300 K OP METRICS (Vgs=0.9V, Vds=0.9V) ==="
+  print @m.xmn.msky130_fd_pr__nfet_01v8[vth] @m.xmn.msky130_fd_pr__nfet_01v8[gm] @m.xmn.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xmp.msky130_fd_pr__pfet_01v8[vth] @m.xmp.msky130_fd_pr__pfet_01v8[gm] @m.xmp.msky130_fd_pr__pfet_01v8[gds]
+
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata ../results/bin_nmos_300k.txt idn
+
+  dc Vgp 1.8 0 -0.005
+  let idp = i(Vdp)
+  wrdata ../results/bin_pmos_300k.txt idp
+
+  * =========================================================
+  * Disable ALL binned BSIM4 RT temp-extrapolation (ute/kt1/kt2 + L/W/P sub-terms)
+  * =========================================================
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[ute]  = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[lute] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[wute] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[pute] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[kt1]  = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[lkt1] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[wkt1] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[pkt1] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[kt1l] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[kt2]  = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[lkt2] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[wkt2] = 0
+  altermod @m.xmn.msky130_fd_pr__nfet_01v8[pkt2] = 0
+
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[ute]  = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[lute] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[wute] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[pute] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[kt1]  = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[lkt1] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[wkt1] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[pkt1] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[kt1l] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[kt2]  = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[lkt2] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[wkt2] = 0
+  altermod @m.xmp.msky130_fd_pr__pfet_01v8[pkt2] = 0
+
+  echo "=== VERIFY TEMP SUB-TERMS ZEROED ON ACTIVE BINS ==="
+  showmod m.xmn.msky130_fd_pr__nfet_01v8 : ute, lute, kt1, lkt1, kt2, lkt2, kt1l
+  showmod m.xmp.msky130_fd_pr__pfet_01v8 : ute, lute, wute, pute, kt1, lkt1, wkt1, pkt1, kt2, lkt2, wkt2, pkt2, kt1l
+
+  * =========================================================
+  * 2) 77 K Calibrated Option 1 (T_eff = 86.8 K = -186.35 C)
+  *    Targets: NMOS dVth_CC = +105 mV, PMOS d|Vth_CC| = +153 mV
+  * =========================================================
+  option temp = -186.35
+  alter @m.xmn.msky130_fd_pr__nfet_01v8[delvto] =  0.0587
+  alter @m.xmn.msky130_fd_pr__nfet_01v8[mulu0]  =  1.65
+  alter @m.xmp.msky130_fd_pr__pfet_01v8[delvto] = -0.1126
+  alter @m.xmp.msky130_fd_pr__pfet_01v8[mulu0]  =  1.50
+
+  op
+  echo "=== 77 K OP METRICS (Vgs=0.9V, Vds=0.9V) ==="
+  print @m.xmn.msky130_fd_pr__nfet_01v8[vth] @m.xmn.msky130_fd_pr__nfet_01v8[gm] @m.xmn.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xmp.msky130_fd_pr__pfet_01v8[vth] @m.xmp.msky130_fd_pr__pfet_01v8[gm] @m.xmp.msky130_fd_pr__pfet_01v8[gds]
+
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata ../results/bin_nmos_77k.txt idn
+
+  dc Vgp 1.8 0 -0.005
+  let idp = i(Vdp)
+  wrdata ../results/bin_pmos_77k.txt idp
+
+  * =========================================================
+  * 3) 4.2 K Calibrated Option 1 (T_eff = 40.2 K = -232.95 C)
+  *    Targets: NMOS dVth_CC = +157 mV, PMOS d|Vth_CC| = +206 mV
+  * =========================================================
+  option temp = -232.95
+  alter @m.xmn.msky130_fd_pr__nfet_01v8[delvto] =  0.0968
+  alter @m.xmn.msky130_fd_pr__nfet_01v8[mulu0]  =  2.05
+  alter @m.xmp.msky130_fd_pr__pfet_01v8[delvto] = -0.1638
+  alter @m.xmp.msky130_fd_pr__pfet_01v8[mulu0]  =  1.80
+
+  op
+  echo "=== 4.2 K OP METRICS (Vgs=0.9V, Vds=0.9V) ==="
+  print @m.xmn.msky130_fd_pr__nfet_01v8[vth] @m.xmn.msky130_fd_pr__nfet_01v8[gm] @m.xmn.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xmp.msky130_fd_pr__pfet_01v8[vth] @m.xmp.msky130_fd_pr__pfet_01v8[gm] @m.xmp.msky130_fd_pr__pfet_01v8[gds]
+
+  dc Vgn 0 1.8 0.005
+  let idn = -i(Vdn)
+  wrdata ../results/bin_nmos_4k.txt idn
+
+  dc Vgp 1.8 0 -0.005
+  let idp = i(Vdp)
+  wrdata ../results/bin_pmos_4k.txt idp
+
+  quit
+.endc
+.end

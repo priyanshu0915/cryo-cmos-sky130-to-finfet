@@ -1,0 +1,165 @@
+* Exp 5.1 + 5.3: SKY130 5T-OTA Open-Loop OP, AC & Broadband Noise (300 K, 77 K, 4.2 K)
+* Run from phase5_analog/netlists with SPICE_USERINIT_DIR pointing to phase5_analog/netlists
+
+.include "01_ota5t_core.inc"
+.options sparse
+
+.control
+  set wr_vecnames
+  set wr_singlescale
+  set units = degrees
+
+  * =========================================================
+  * 1) 300 K Baseline (T_eff = 300.0 K = 26.85 C, stock tt)
+  * =========================================================
+  option temp = 26.85
+  op
+  echo "=== [300 K] BIN CHECK (expect model.32 for M1,M2,M5,M6; model.23 for M3,M4) ==="
+  showmod m.xm1.msky130_fd_pr__nfet_01v8 : vth0, u0, tnoimod, fnoimod
+  showmod m.xm2.msky130_fd_pr__nfet_01v8 : vth0, u0
+  showmod m.xm3.msky130_fd_pr__pfet_01v8 : vth0, u0, tnoimod, fnoimod
+  showmod m.xm4.msky130_fd_pr__pfet_01v8 : vth0, u0
+  showmod m.xm5.msky130_fd_pr__nfet_01v8 : vth0, u0
+  showmod m.xm6.msky130_fd_pr__nfet_01v8 : vth0, u0
+
+  echo "=== [300 K] OP NODES & CORE CURRENT ==="
+  let icore_300 = -i(Vdd)
+  print v(vout) v(vd1) v(vtail) v(vbias) icore_300
+
+  echo "=== [300 K] DEVICE OP (M1..M6) ==="
+  print @m.xm1.msky130_fd_pr__nfet_01v8[id] @m.xm1.msky130_fd_pr__nfet_01v8[vgs] @m.xm1.msky130_fd_pr__nfet_01v8[vth] @m.xm1.msky130_fd_pr__nfet_01v8[vds] @m.xm1.msky130_fd_pr__nfet_01v8[vdsat] @m.xm1.msky130_fd_pr__nfet_01v8[gm] @m.xm1.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm2.msky130_fd_pr__nfet_01v8[id] @m.xm2.msky130_fd_pr__nfet_01v8[vgs] @m.xm2.msky130_fd_pr__nfet_01v8[vth] @m.xm2.msky130_fd_pr__nfet_01v8[vds] @m.xm2.msky130_fd_pr__nfet_01v8[vdsat] @m.xm2.msky130_fd_pr__nfet_01v8[gm] @m.xm2.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm3.msky130_fd_pr__pfet_01v8[id] @m.xm3.msky130_fd_pr__pfet_01v8[vgs] @m.xm3.msky130_fd_pr__pfet_01v8[vth] @m.xm3.msky130_fd_pr__pfet_01v8[vds] @m.xm3.msky130_fd_pr__pfet_01v8[vdsat] @m.xm3.msky130_fd_pr__pfet_01v8[gm] @m.xm3.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm4.msky130_fd_pr__pfet_01v8[id] @m.xm4.msky130_fd_pr__pfet_01v8[vgs] @m.xm4.msky130_fd_pr__pfet_01v8[vth] @m.xm4.msky130_fd_pr__pfet_01v8[vds] @m.xm4.msky130_fd_pr__pfet_01v8[vdsat] @m.xm4.msky130_fd_pr__pfet_01v8[gm] @m.xm4.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm5.msky130_fd_pr__nfet_01v8[id] @m.xm5.msky130_fd_pr__nfet_01v8[vgs] @m.xm5.msky130_fd_pr__nfet_01v8[vth] @m.xm5.msky130_fd_pr__nfet_01v8[vds] @m.xm5.msky130_fd_pr__nfet_01v8[vdsat] @m.xm5.msky130_fd_pr__nfet_01v8[gm] @m.xm5.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm6.msky130_fd_pr__nfet_01v8[id] @m.xm6.msky130_fd_pr__nfet_01v8[vgs] @m.xm6.msky130_fd_pr__nfet_01v8[vth] @m.xm6.msky130_fd_pr__nfet_01v8[vds] @m.xm6.msky130_fd_pr__nfet_01v8[vdsat] @m.xm6.msky130_fd_pr__nfet_01v8[gm] @m.xm6.msky130_fd_pr__nfet_01v8[gds]
+
+  ac dec 50 1 10g
+  let av_mag = mag(v(vout))
+  let av_db  = db(v(vout))
+  let av_ph  = cph(v(vout))
+  wrdata ../results/ota_ac_300k.txt av_mag av_db av_ph
+
+  noise v(vout) Vid dec 25 1 1g 1
+  setplot noise1
+  wrdata ../results/ota_noise_300k.txt inoise_spectrum onoise_spectrum onoise.m.xm1.msky130_fd_pr__nfet_01v8 onoise.m.xm1.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm1.msky130_fd_pr__nfet_01v8.id onoise.m.xm2.msky130_fd_pr__nfet_01v8 onoise.m.xm2.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm2.msky130_fd_pr__nfet_01v8.id onoise.m.xm3.msky130_fd_pr__pfet_01v8 onoise.m.xm3.msky130_fd_pr__pfet_01v8.1overf onoise.m.xm3.msky130_fd_pr__pfet_01v8.id onoise.m.xm4.msky130_fd_pr__pfet_01v8 onoise.m.xm4.msky130_fd_pr__pfet_01v8.1overf onoise.m.xm4.msky130_fd_pr__pfet_01v8.id onoise.m.xm5.msky130_fd_pr__nfet_01v8 onoise.m.xm5.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm5.msky130_fd_pr__nfet_01v8.id onoise.m.xm6.msky130_fd_pr__nfet_01v8 onoise.m.xm6.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm6.msky130_fd_pr__nfet_01v8.id
+  destroy all
+
+  * =========================================================
+  * Disable ALL 13 binned RT temp-extrapolation terms on EVERY instance model
+  * (SKY130 subcircuits create per-instance model copies xm1:..., xm2:..., etc.)
+  * =========================================================
+  foreach inst xm1 xm2 xm5 xm6
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[ute]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[lute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[wute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[pute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[kt1]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[lkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[wkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[pkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[kt1l] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[kt2]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[lkt2] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[wkt2] = 0
+    altermod @m.{$inst}.msky130_fd_pr__nfet_01v8[pkt2] = 0
+  end
+
+  foreach inst xm3 xm4
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[ute]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[lute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[wute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[pute] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[kt1]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[lkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[wkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[pkt1] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[kt1l] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[kt2]  = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[lkt2] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[wkt2] = 0
+    altermod @m.{$inst}.msky130_fd_pr__pfet_01v8[pkt2] = 0
+  end
+
+  echo "=== VERIFY ALL 6 INSTANCE MODELS HAVE kt1=0, ute=0 ==="
+  showmod m.xm2.msky130_fd_pr__nfet_01v8 : ute, kt1
+  showmod m.xm4.msky130_fd_pr__pfet_01v8 : ute, kt1
+  showmod m.xm5.msky130_fd_pr__nfet_01v8 : ute, kt1
+
+  * =========================================================
+  * 2) 77 K Calibrated Option 1 (T_eff = 86.8 K = -186.35 C)
+  * =========================================================
+  option temp = -186.35
+  foreach inst xm1 xm2 xm5 xm6
+    alter @m.{$inst}.msky130_fd_pr__nfet_01v8[delvto] =  0.0587
+    alter @m.{$inst}.msky130_fd_pr__nfet_01v8[mulu0]  =  1.65
+  end
+  foreach inst xm3 xm4
+    alter @m.{$inst}.msky130_fd_pr__pfet_01v8[delvto] = -0.1126
+    alter @m.{$inst}.msky130_fd_pr__pfet_01v8[mulu0]  =  1.50
+  end
+
+  op
+  echo "=== [77 K] OP NODES & CORE CURRENT ==="
+  let icore_77 = -i(Vdd)
+  print v(vout) v(vd1) v(vtail) v(vbias) icore_77
+
+  echo "=== [77 K] DEVICE OP (M1..M6) ==="
+  print @m.xm1.msky130_fd_pr__nfet_01v8[id] @m.xm1.msky130_fd_pr__nfet_01v8[vgs] @m.xm1.msky130_fd_pr__nfet_01v8[vth] @m.xm1.msky130_fd_pr__nfet_01v8[vds] @m.xm1.msky130_fd_pr__nfet_01v8[vdsat] @m.xm1.msky130_fd_pr__nfet_01v8[gm] @m.xm1.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm2.msky130_fd_pr__nfet_01v8[id] @m.xm2.msky130_fd_pr__nfet_01v8[vgs] @m.xm2.msky130_fd_pr__nfet_01v8[vth] @m.xm2.msky130_fd_pr__nfet_01v8[vds] @m.xm2.msky130_fd_pr__nfet_01v8[vdsat] @m.xm2.msky130_fd_pr__nfet_01v8[gm] @m.xm2.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm3.msky130_fd_pr__pfet_01v8[id] @m.xm3.msky130_fd_pr__pfet_01v8[vgs] @m.xm3.msky130_fd_pr__pfet_01v8[vth] @m.xm3.msky130_fd_pr__pfet_01v8[vds] @m.xm3.msky130_fd_pr__pfet_01v8[vdsat] @m.xm3.msky130_fd_pr__pfet_01v8[gm] @m.xm3.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm4.msky130_fd_pr__pfet_01v8[id] @m.xm4.msky130_fd_pr__pfet_01v8[vgs] @m.xm4.msky130_fd_pr__pfet_01v8[vth] @m.xm4.msky130_fd_pr__pfet_01v8[vds] @m.xm4.msky130_fd_pr__pfet_01v8[vdsat] @m.xm4.msky130_fd_pr__pfet_01v8[gm] @m.xm4.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm5.msky130_fd_pr__nfet_01v8[id] @m.xm5.msky130_fd_pr__nfet_01v8[vgs] @m.xm5.msky130_fd_pr__nfet_01v8[vth] @m.xm5.msky130_fd_pr__nfet_01v8[vds] @m.xm5.msky130_fd_pr__nfet_01v8[vdsat] @m.xm5.msky130_fd_pr__nfet_01v8[gm] @m.xm5.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm6.msky130_fd_pr__nfet_01v8[id] @m.xm6.msky130_fd_pr__nfet_01v8[vgs] @m.xm6.msky130_fd_pr__nfet_01v8[vth] @m.xm6.msky130_fd_pr__nfet_01v8[vds] @m.xm6.msky130_fd_pr__nfet_01v8[vdsat] @m.xm6.msky130_fd_pr__nfet_01v8[gm] @m.xm6.msky130_fd_pr__nfet_01v8[gds]
+
+  ac dec 50 1 10g
+  let av_mag = mag(v(vout))
+  let av_db  = db(v(vout))
+  let av_ph  = cph(v(vout))
+  wrdata ../results/ota_ac_77k.txt av_mag av_db av_ph
+
+  noise v(vout) Vid dec 25 1 1g 1
+  setplot noise1
+  wrdata ../results/ota_noise_77k.txt inoise_spectrum onoise_spectrum onoise.m.xm1.msky130_fd_pr__nfet_01v8 onoise.m.xm1.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm1.msky130_fd_pr__nfet_01v8.id onoise.m.xm2.msky130_fd_pr__nfet_01v8 onoise.m.xm2.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm2.msky130_fd_pr__nfet_01v8.id onoise.m.xm3.msky130_fd_pr__pfet_01v8 onoise.m.xm3.msky130_fd_pr__pfet_01v8.1overf onoise.m.xm3.msky130_fd_pr__pfet_01v8.id onoise.m.xm4.msky130_fd_pr__pfet_01v8 onoise.m.xm4.msky130_fd_pr__pfet_01v8.1overf onoise.m.xm4.msky130_fd_pr__pfet_01v8.id onoise.m.xm5.msky130_fd_pr__nfet_01v8 onoise.m.xm5.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm5.msky130_fd_pr__nfet_01v8.id onoise.m.xm6.msky130_fd_pr__nfet_01v8 onoise.m.xm6.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm6.msky130_fd_pr__nfet_01v8.id
+  destroy all
+
+  * =========================================================
+  * 3) 4.2 K Calibrated Option 1 (T_eff = 40.2 K = -232.95 C)
+  * =========================================================
+  option temp = -232.95
+  foreach inst xm1 xm2 xm5 xm6
+    alter @m.{$inst}.msky130_fd_pr__nfet_01v8[delvto] =  0.0968
+    alter @m.{$inst}.msky130_fd_pr__nfet_01v8[mulu0]  =  2.05
+  end
+  foreach inst xm3 xm4
+    alter @m.{$inst}.msky130_fd_pr__pfet_01v8[delvto] = -0.1638
+    alter @m.{$inst}.msky130_fd_pr__pfet_01v8[mulu0]  =  1.80
+  end
+
+  op
+  echo "=== [4.2 K] OP NODES & CORE CURRENT ==="
+  let icore_4k = -i(Vdd)
+  print v(vout) v(vd1) v(vtail) v(vbias) icore_4k
+
+  echo "=== [4.2 K] DEVICE OP (M1..M6) ==="
+  print @m.xm1.msky130_fd_pr__nfet_01v8[id] @m.xm1.msky130_fd_pr__nfet_01v8[vgs] @m.xm1.msky130_fd_pr__nfet_01v8[vth] @m.xm1.msky130_fd_pr__nfet_01v8[vds] @m.xm1.msky130_fd_pr__nfet_01v8[vdsat] @m.xm1.msky130_fd_pr__nfet_01v8[gm] @m.xm1.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm2.msky130_fd_pr__nfet_01v8[id] @m.xm2.msky130_fd_pr__nfet_01v8[vgs] @m.xm2.msky130_fd_pr__nfet_01v8[vth] @m.xm2.msky130_fd_pr__nfet_01v8[vds] @m.xm2.msky130_fd_pr__nfet_01v8[vdsat] @m.xm2.msky130_fd_pr__nfet_01v8[gm] @m.xm2.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm3.msky130_fd_pr__pfet_01v8[id] @m.xm3.msky130_fd_pr__pfet_01v8[vgs] @m.xm3.msky130_fd_pr__pfet_01v8[vth] @m.xm3.msky130_fd_pr__pfet_01v8[vds] @m.xm3.msky130_fd_pr__pfet_01v8[vdsat] @m.xm3.msky130_fd_pr__pfet_01v8[gm] @m.xm3.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm4.msky130_fd_pr__pfet_01v8[id] @m.xm4.msky130_fd_pr__pfet_01v8[vgs] @m.xm4.msky130_fd_pr__pfet_01v8[vth] @m.xm4.msky130_fd_pr__pfet_01v8[vds] @m.xm4.msky130_fd_pr__pfet_01v8[vdsat] @m.xm4.msky130_fd_pr__pfet_01v8[gm] @m.xm4.msky130_fd_pr__pfet_01v8[gds]
+  print @m.xm5.msky130_fd_pr__nfet_01v8[id] @m.xm5.msky130_fd_pr__nfet_01v8[vgs] @m.xm5.msky130_fd_pr__nfet_01v8[vth] @m.xm5.msky130_fd_pr__nfet_01v8[vds] @m.xm5.msky130_fd_pr__nfet_01v8[vdsat] @m.xm5.msky130_fd_pr__nfet_01v8[gm] @m.xm5.msky130_fd_pr__nfet_01v8[gds]
+  print @m.xm6.msky130_fd_pr__nfet_01v8[id] @m.xm6.msky130_fd_pr__nfet_01v8[vgs] @m.xm6.msky130_fd_pr__nfet_01v8[vth] @m.xm6.msky130_fd_pr__nfet_01v8[vds] @m.xm6.msky130_fd_pr__nfet_01v8[vdsat] @m.xm6.msky130_fd_pr__nfet_01v8[gm] @m.xm6.msky130_fd_pr__nfet_01v8[gds]
+
+  ac dec 50 1 10g
+  let av_mag = mag(v(vout))
+  let av_db  = db(v(vout))
+  let av_ph  = cph(v(vout))
+  wrdata ../results/ota_ac_4k.txt av_mag av_db av_ph
+
+  noise v(vout) Vid dec 25 1 1g 1
+  setplot noise1
+  wrdata ../results/ota_noise_4k.txt inoise_spectrum onoise_spectrum onoise.m.xm1.msky130_fd_pr__nfet_01v8 onoise.m.xm1.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm1.msky130_fd_pr__nfet_01v8.id onoise.m.xm2.msky130_fd_pr__nfet_01v8 onoise.m.xm2.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm2.msky130_fd_pr__nfet_01v8.id onoise.m.xm3.msky130_fd_pr__pfet_01v8 onoise.m.xm3.msky130_fd_pr__pfet_01v8.1overf onoise.m.xm3.msky130_fd_pr__pfet_01v8.id onoise.m.xm4.msky130_fd_pr__pfet_01v8 onoise.m.xm4.msky130_fd_pr__pfet_01v8.1overf onoise.m.xm4.msky130_fd_pr__pfet_01v8.id onoise.m.xm5.msky130_fd_pr__nfet_01v8 onoise.m.xm5.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm5.msky130_fd_pr__nfet_01v8.id onoise.m.xm6.msky130_fd_pr__nfet_01v8 onoise.m.xm6.msky130_fd_pr__nfet_01v8.1overf onoise.m.xm6.msky130_fd_pr__nfet_01v8.id
+  destroy all
+
+  quit
+.endc
+.end

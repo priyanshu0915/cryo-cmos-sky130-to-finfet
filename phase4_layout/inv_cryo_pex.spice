@@ -1,0 +1,13 @@
+* NGSPICE file created from inv_cryo.ext - technology: sky130A
+
+.subckt inv_cryo IN OUT VDD GND
+X0 OUT IN GND GND sky130_fd_pr__nfet_01v8 ad=0.45 pd=2.9 as=0.45 ps=2.9 w=1 l=0.15
+X1 OUT IN VDD VDD sky130_fd_pr__pfet_01v8 ad=0.225 pd=1.45 as=0.45 ps=2.9 w=1 l=0.15
+X2 VDD IN OUT VDD sky130_fd_pr__pfet_01v8 ad=0.45 pd=2.9 as=0.225 ps=1.45 w=1 l=0.15
+C0 VDD OUT 0.12976f
+C1 IN OUT 0.08642f
+C2 IN VDD 0.17865f
+C3 OUT GND 0.54066f
+C4 VDD GND 0.9569f
+.ends
+

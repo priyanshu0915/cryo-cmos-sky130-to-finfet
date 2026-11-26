@@ -1,0 +1,52 @@
+* SKY130 300 K Baseline: NMOS & PMOS Id-Vg and Id-Vd
+.lib /foss/pdks/sky130A/libs.tech/ngspice/sky130.lib.spice tt
+.temp 26.85
+
+* SKY130 uses microns internally (W=1 -> 1 um, L=0.15 -> 0.15 um)
+XMn dn gn 0 0 sky130_fd_pr__nfet_01v8 W=1 L=0.15 nf=1
+Vdn dn 0 dc 1.8
+Vgn gn 0 dc 0
+
+XMp dp gp 0 0 sky130_fd_pr__pfet_01v8 W=1 L=0.15 nf=1
+Vdp dp 0 dc -1.8
+Vgp gp 0 dc 0
+
+.control
+  set wr_singlescale
+  set wr_vecnames
+
+  * NMOS Id-Vg (linear Vds=50mV, saturation Vds=1.8V)
+  alter Vdn = 0.05
+  dc Vgn 0 1.8 0.01
+  let idn = -i(Vdn)
+  wrdata nmos_idvg_lin.txt idn
+
+  alter Vdn = 1.8
+  dc Vgn 0 1.8 0.01
+  let idn = -i(Vdn)
+  wrdata nmos_idvg_sat.txt idn
+
+  * NMOS Id-Vd (Vgs = 0.6, 1.0, 1.4, 1.8 V)
+  dc Vdn 0 1.8 0.02 Vgn 0.6 1.8 0.4
+  let idn = -i(Vdn)
+  wrdata nmos_idvd.txt v(gn) idn
+
+  * PMOS Id-Vg (linear Vds=-50mV, saturation Vds=-1.8V)
+  alter Vdp = -0.05
+  dc Vgp 0 -1.8 -0.01
+  let idp = i(Vdp)
+  wrdata pmos_idvg_lin.txt idp
+
+  alter Vdp = -1.8
+  dc Vgp 0 -1.8 -0.01
+  let idp = i(Vdp)
+  wrdata pmos_idvg_sat.txt idp
+
+  * PMOS Id-Vd (Vgs = -0.6, -1.0, -1.4, -1.8 V)
+  dc Vdp 0 -1.8 -0.02 Vgp -0.6 -1.8 -0.4
+  let idp = i(Vdp)
+  wrdata pmos_idvd.txt v(gp) idp
+
+  quit
+.endc
+.end

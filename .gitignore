@@ -1,0 +1,16 @@
+# Simulation logs and raw ngspice waveform dumps (reproducible via scripts)
+*.log
+*.raw
+*.txt
+!**/lvs_report.txt
+
+# Magic temporary extraction files
+*.ext
+
+# Python / Jupyter / OS / stray artifacts
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*copy

@@ -1,0 +1,60 @@
+* NGSPICE file created from ota5t_cryo.ext - technology: sky130A
+
+.subckt ota5t_cryo VINP VINN VOUT VBIAS VDD GND
+X0 GND VBIAS VBIAS GND sky130_fd_pr__nfet_01v8 ad=1.125 pd=5.9 as=0.5625 ps=2.95 w=2.5 l=0.5
+X1 VDD a_n1110_2100# a_n1110_2100# VDD sky130_fd_pr__pfet_01v8 ad=1.8 pd=8.9 as=0.9 ps=4.45 w=4 l=0.5
+X2 a_n1200_1160# VINN VOUT GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X3 GND VBIAS VBIAS GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X4 VDD a_n1110_2100# VOUT VDD sky130_fd_pr__pfet_01v8 ad=0.9 pd=4.45 as=0.9 ps=4.45 w=4 l=0.5
+X5 VBIAS VBIAS GND GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X6 GND VBIAS a_n1200_1160# GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X7 VBIAS VBIAS GND GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X8 VOUT VINN a_n1200_1160# GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=1.125 ps=5.9 w=2.5 l=0.5
+X9 GND VBIAS a_n1200_1160# GND sky130_fd_pr__nfet_01v8 ad=1.125 pd=5.9 as=0.5625 ps=2.95 w=2.5 l=0.5
+X10 VBIAS VBIAS GND GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X11 VOUT a_n1110_2100# VDD VDD sky130_fd_pr__pfet_01v8 ad=0.9 pd=4.45 as=1.8 ps=8.9 w=4 l=0.5
+X12 GND VBIAS VBIAS GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X13 a_n1110_2100# VINP a_n1200_1160# GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=1.125 ps=5.9 w=2.5 l=0.5
+X14 GND VBIAS VBIAS GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X15 a_n1110_2100# a_n1110_2100# VDD VDD sky130_fd_pr__pfet_01v8 ad=0.9 pd=4.45 as=1.8 ps=8.9 w=4 l=0.5
+X16 a_n1200_1160# VBIAS GND GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X17 a_n1200_1160# VINP a_n1110_2100# GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X18 a_n1200_1160# VBIAS GND GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X19 VDD a_n1110_2100# a_n1110_2100# VDD sky130_fd_pr__pfet_01v8 ad=0.9 pd=4.45 as=0.9 ps=4.45 w=4 l=0.5
+X20 a_n1200_1160# VBIAS GND GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X21 a_n1200_1160# VINN VOUT GND sky130_fd_pr__nfet_01v8 ad=1.125 pd=5.9 as=0.5625 ps=2.95 w=2.5 l=0.5
+X22 a_n1110_2100# VINP a_n1200_1160# GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X23 VDD a_n1110_2100# VOUT VDD sky130_fd_pr__pfet_01v8 ad=1.8 pd=8.9 as=0.9 ps=4.45 w=4 l=0.5
+X24 a_n1110_2100# a_n1110_2100# VDD VDD sky130_fd_pr__pfet_01v8 ad=0.9 pd=4.45 as=0.9 ps=4.45 w=4 l=0.5
+X25 a_n1200_1160# VBIAS GND GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=1.125 ps=5.9 w=2.5 l=0.5
+X26 GND VBIAS a_n1200_1160# GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X27 VOUT VINN a_n1200_1160# GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+X28 VBIAS VBIAS GND GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=1.125 ps=5.9 w=2.5 l=0.5
+X29 a_n1200_1160# VINP a_n1110_2100# GND sky130_fd_pr__nfet_01v8 ad=1.125 pd=5.9 as=0.5625 ps=2.95 w=2.5 l=0.5
+X30 VOUT a_n1110_2100# VDD VDD sky130_fd_pr__pfet_01v8 ad=0.9 pd=4.45 as=0.9 ps=4.45 w=4 l=0.5
+X31 GND VBIAS a_n1200_1160# GND sky130_fd_pr__nfet_01v8 ad=0.5625 pd=2.95 as=0.5625 ps=2.95 w=2.5 l=0.5
+C0 a_n1200_1160# VINP 0.37654f
+C1 VBIAS VINP 0.0166f
+C2 VINN VINP 0.00164f
+C3 a_n1200_1160# a_n1110_2100# 0.52517f
+C4 VBIAS a_n1110_2100# 0.02022f
+C5 VINN a_n1110_2100# 0.01161f
+C6 VOUT VDD 0.73133f
+C7 VDD VINP 0.00421f
+C8 VOUT VINP 0.00153f
+C9 a_n1110_2100# VDD 2.99782f
+C10 VBIAS a_n1200_1160# 0.62822f
+C11 VOUT a_n1110_2100# 0.51087f
+C12 VINN a_n1200_1160# 0.37654f
+C13 VINN VBIAS 0.00817f
+C14 a_n1110_2100# VINP 0.35152f
+C15 a_n1200_1160# VDD 0.04936f
+C16 VOUT a_n1200_1160# 0.49027f
+C17 VOUT VBIAS 0.00821f
+C18 VINN VDD 0.0031f
+C19 VINN VOUT 0.34368f
+C20 VOUT GND 1.20166f
+C21 VDD GND 11.14469f
+C22 a_n1200_1160# GND 3.21751f
+.ends
+
